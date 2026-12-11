@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const REVIEW_CHAR_CAP = 199;
@@ -21,12 +21,13 @@ function verifyReview(review: string): void {
 
 function publishReview(): void {
   verifyReview(DOG_REVIEW);
-  const outDir = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(outDir)) {
+    mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  }
   const target = join(outDir, "entry.txt");
   writeFileSync(target, DOG_REVIEW, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(outDir, 0o755);
     chmodSync(target, 0o644);
   }
 }
